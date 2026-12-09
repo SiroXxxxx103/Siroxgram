@@ -1,4 +1,4 @@
-name: Build SiroXgram APK v2
+name: Build SiroXgram APK v3
 
 on:
   workflow_dispatch:
@@ -17,13 +17,16 @@ jobs:
         run: unzip -q SiroXgram-Android-Project.zip
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
