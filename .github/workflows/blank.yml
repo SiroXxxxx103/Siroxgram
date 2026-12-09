@@ -1,4 +1,4 @@
-name: Build SiroXgram APK
+name: Build SiroXgram APK v2
 
 on:
   workflow_dispatch:
