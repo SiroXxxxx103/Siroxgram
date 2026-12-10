@@ -2,7 +2,8 @@ name: Build SiroXgram APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -13,16 +14,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check files
+        run: |
+          pwd
+          ls -la
+          find . -maxdepth 3 -type f
+
+      - name: Extract project
+        run: unzip -q ./SiroXgram-Android-Project.zip
+
       - name: Setup JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
-      - name: Extract project
-        run: |
-          unzip -q SiroXgram-Android-Project.zip
-          ls -la
 
       - name: Build APK
         working-directory: SiroXgram-Android
