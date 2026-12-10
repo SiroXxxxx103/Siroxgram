@@ -19,7 +19,7 @@ jobs:
           echo "Searching for ZIP..."
           find . -type f -iname "*.zip"
 
-          ZIP=$(find . -type f -iname "SiroXgram-Android-Project.zip" -print -quit)
+          ZIP=$(find . -type f -iname "SiroXgram-Android-Project-v2.zip" -print -quit) 
 
           if [ -z "$ZIP" ]; then
             echo "ERROR: ZIP not found!"
