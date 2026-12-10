@@ -1,4 +1,4 @@
-name: Build SiroXgram APK v6
+name: Build SiroXgram APK v7
 
 'on':
   workflow_dispatch:
@@ -20,17 +20,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: 'true'
-          log-accepted-android-sdk-licenses: 'false' 
-
-      - name: Accept Android licenses
-        run: yes | sdkmanager --licenses
+          log-accepted-android-sdk-licenses: 'false'
+          packages: 'platform-tools'
 
       - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract project ZIP
         run: unzip -q SiroXgram-Android-Project.zip
