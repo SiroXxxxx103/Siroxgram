@@ -16,27 +16,28 @@ jobs:
 
       - name: Extract project
         run: |
-          echo "Searching for ZIP..."
-          ZIP=$(find . -type f -iname "SiroXgram-Android-Project-v2.zip" -print -quit)
+          unzip -q SiroXgram-Android-Project-v2.zip -d extracted
+          echo "PROJECT_DIR=extracted/SiroXgram-Android" >> "$GITHUB_ENV"
 
-          if [ -z "$ZIP" ]; then
-            echo "ERROR: ZIP not found!"
-            find . -type f
-            exit 1
-          fi
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-          echo "Found: $ZIP"
-          mkdir extracted
-          unzip -q "$ZIP" -d extracted
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-          echo "FILES INSIDE ARCHIVE:"
-          find extracted -maxdepth 5 -type f
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
-          GRADLEW=$(find extracted -type f -name gradlew -print -quit)
-
-          if [ -z "$GRADLEW" ]; then
-            echo "ERROR: gradlew not found!"
-            exit 1
-          fi
-
-          PROJECT_DIR=$(dirname "$GRADLEW") 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SiroXgram-debug-apk
+          path: extracted/SiroXgram-Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
