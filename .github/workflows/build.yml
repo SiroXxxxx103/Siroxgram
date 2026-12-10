@@ -1,42 +1,71 @@
 name: Build SiroXgram APK
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+push:
+branches:
+- main
+workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+build:
+runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
 
-      - name: Check files
-        run: |
-          pwd
-          ls -la
-          find . -maxdepth 3 -type f
+  - name: Find and extract project
+    run: |
+      echo "Searching for project ZIP..."
+      find . -type f -iname "*.zip"
 
-      - name: Extract project
-        run: unzip -q ./SiroXgram-Android-Project.zip
+      ZIP=$(find . -type f -iname "SiroXgram-Android-Project.zip" -print -quit)
 
-      - name: Setup JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
+      if [ -z "$ZIP" ]; then
+        echo "ERROR: Project ZIP not found!"
+        exit 1
+      fi
 
-      - name: Build APK
-        working-directory: SiroXgram-Android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+      echo "Found: $ZIP"
+      mkdir extracted
+      unzip -q "$ZIP" -d extracted
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: SiroXgram-debug-apk
-          path: SiroXgram-Android/app/build/outputs/apk/debug/app-debug.apk
+      GRADLEW=$(find extracted -type f -name gradlew -print -quit)
+
+      if [ -z "$GRADLEW" ]; then
+        echo "ERROR: gradlew not found!"
+        find extracted -maxdepth 4 -type f
+        exit 1
+      fi
+
+      PROJECT_DIR=$(dirname "$GRADLEW")
+      echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+
+  - name: Setup JDK
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: 17
+
+  - name: Build APK
+    run: |
+      chmod +x gradlew
+      ./gradlew assembleDebug
+
+  - name: Find APK
+    run: |
+      APK=$(find "$PROJECT_DIR" -type f -name "app-debug.apk" -print -quit)
+
+      if [ -z "$APK" ]; then
+        echo "ERROR: APK not found!"
+        exit 1
+      fi
+
+      echo "APK_PATH=$APK" >> $GITHUB_ENV
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: SiroXgram-debug-apk
+      path: ${{ env.APK_PATH }}
+      if-no-files-found: error
