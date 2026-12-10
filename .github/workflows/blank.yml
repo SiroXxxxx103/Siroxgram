@@ -1,6 +1,6 @@
-name: Build SiroXgram APK v5
+name: Build SiroXgram APK v6
 
-on:
+'on':
   workflow_dispatch:
   push:
     branches:
@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Download project
         uses: actions/checkout@v4
@@ -17,7 +18,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -34,8 +35,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9" 
-                - name: Build APK
+          gradle-version: '8.9'
+
+      - name: Build APK
         working-directory: SiroXgram-Android
         run: gradle assembleDebug
 
