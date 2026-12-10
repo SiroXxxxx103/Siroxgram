@@ -2,8 +2,7 @@ name: Build SiroXgram APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -14,30 +13,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project
-        run: |
-          unzip -q SiroXgram-Android-Project.zip -d extracted
-          echo "PROJECT_DIR=extracted/SiroXgram-Android" >> "$GITHUB_ENV"
-
       - name: Setup JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
+      - name: Extract project
+        run: unzip -q SiroXgram-Fresh-Project.zip -d extracted
+
       - name: Build APK
         run: |
-          cd "$PROJECT_DIR"
+          cd extracted
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SiroXgram-debug-apk
-          path: extracted/SiroXgram-Android/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
