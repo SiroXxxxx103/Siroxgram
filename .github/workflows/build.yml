@@ -1,71 +1,70 @@
 name: Build SiroXgram APK
 
 on:
-push:
-branches:
-- main
-workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Find and extract project
-    run: |
-      echo "Searching for project ZIP..."
-      find . -type f -iname "*.zip"
+      - name: Find and extract project
+        run: |
+          echo "Searching for ZIP..."
+          find . -type f -iname "*.zip"
 
-      ZIP=$(find . -type f -iname "SiroXgram-Android-Project.zip" -print -quit)
+          ZIP=$(find . -type f -iname "SiroXgram-Android-Project.zip" -print -quit)
 
-      if [ -z "$ZIP" ]; then
-        echo "ERROR: Project ZIP not found!"
-        exit 1
-      fi
+          if [ -z "$ZIP" ]; then
+            echo "ERROR: ZIP not found!"
+            exit 1
+          fi
 
-      echo "Found: $ZIP"
-      mkdir extracted
-      unzip -q "$ZIP" -d extracted
+          mkdir extracted
+          unzip -q "$ZIP" -d extracted
 
-      GRADLEW=$(find extracted -type f -name gradlew -print -quit)
+          GRADLEW=$(find extracted -type f -name gradlew -print -quit)
 
-      if [ -z "$GRADLEW" ]; then
-        echo "ERROR: gradlew not found!"
-        find extracted -maxdepth 4 -type f
-        exit 1
-      fi
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: gradlew not found!"
+            exit 1
+          fi
 
-      PROJECT_DIR=$(dirname "$GRADLEW")
-      echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-  - name: Setup JDK
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: 17
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-  - name: Build APK
-    run: |
-      chmod +x gradlew
-      ./gradlew assembleDebug
+      - name: Build APK
+        run: |
+          chmod +x "$PROJECT_DIR/gradlew"
+          cd "$PROJECT_DIR"
+          ./gradlew assembleDebug
 
-  - name: Find APK
-    run: |
-      APK=$(find "$PROJECT_DIR" -type f -name "app-debug.apk" -print -quit)
+      - name: Find APK
+        run: |
+          APK=$(find "$PROJECT_DIR" -type f -name "app-debug.apk" -print -quit)
 
-      if [ -z "$APK" ]; then
-        echo "ERROR: APK not found!"
-        exit 1
-      fi
+          if [ -z "$APK" ]; then
+            echo "ERROR: APK not found!"
+            exit 1
+          fi
 
-      echo "APK_PATH=$APK" >> $GITHUB_ENV
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
 
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: SiroXgram-debug-apk
-      path: ${{ env.APK_PATH }}
-      if-no-files-found: error
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SiroXgram-debug-apk
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: error
